@@ -42,6 +42,7 @@ export type ProfileType = {
   pc_number: number;
   skills: TagType[];
   created_at: Date;
+  mail: string;
 };
 
 export type ImageType = {
@@ -58,4 +59,41 @@ export enum NotificationType {
   Success = 2,
   Warning = 3,
   Error = 4,
+}
+
+export type OfferType = {
+  id: string;
+  title: string;
+  description: string;
+  phoneNumber: string;
+  price?: number;
+  photo_path?: string;
+  skills: TagType[];
+  ownerId: {
+    id: string;
+    first_name: string | null;
+    last_name: string | null;
+    photo_path: string | null;
+    mail: string | null;
+  };
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CreateOfferData = {
+  title: string;
+  description: string;
+  phoneNumber: string;
+  price?: number;
+  skills: string[];
+  photo_path?: File;
+}
+
+export type UpdateOfferData = {
+  title?: string;
+  description?: string;
+  phoneNumber?: string;
+  price?: number;
+  skills?: string[];
+  photo_path?: File;
 }

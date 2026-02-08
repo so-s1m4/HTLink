@@ -1,3 +1,9 @@
+:host {
+  display: block;
+  position: relative;
+  z-index: 100;
+}
+
 .block {
   display: flex;
   flex-direction: row;

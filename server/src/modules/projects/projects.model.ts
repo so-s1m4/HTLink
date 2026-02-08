@@ -32,7 +32,7 @@ export const projectSchema = new Schema<IProject>({
         type: String,
         required: true,
         trim: true,
-        maxlength: 30
+        maxlength: 50
     },
     categoryId: {
         type: Schema.Types.ObjectId ,
@@ -70,7 +70,8 @@ export const projectSchema = new Schema<IProject>({
     images: [{
         type: Schema.Types.ObjectId,
         ref: 'Image',
-        required: false
+        required: false,
+        maxlength: 10
     }], 
 }, {
     timestamps: true

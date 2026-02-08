@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { FileToDataUrlPipe } from "../../../shared/utils/fileToDataUrl.pipe";
+import { FileToDataUrlPipe } from "@shared/utils/fileToDataUrl.pipe";
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Block } from "@shared/ui/block/block";
 import { AppSelectComponent } from "@shared/ui/select/select";
@@ -14,6 +14,7 @@ import TurndownService from 'turndown';
 import { ProjectsService } from '@core/services/projects.service';
 import { NgIcon } from "@ng-icons/core";
 import { Icons } from '@core/types/icons.enum';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-create-project',
@@ -37,10 +38,10 @@ export class CreateProject implements OnInit {
 
   selectedFiles: File[] = [];
   createForm = new FormGroup({
-    id: new FormControl('', [
-      Validators.minLength(3),
-      Validators.maxLength(12),
-    ]),
+    // id: new FormControl('', [
+    //   Validators.minLength(3),
+    //   Validators.maxLength(12),
+    // ]),
     title: new FormControl('', [
       Validators.required,
       Validators.minLength(3),
@@ -71,6 +72,8 @@ export class CreateProject implements OnInit {
   fileError = '';
   loadError = '';
   Icons = Icons;
+
+  router = inject(Router);
 
   constructor(
     private fb: FormBuilder,
@@ -159,6 +162,7 @@ export class CreateProject implements OnInit {
     if (this.createForm.invalid) {
       return;
     }
+    this.isLoading = true;
     const formValue = this.createForm.value;
     const data: ProjectCreateData = {
       title: formValue.title!,
@@ -172,8 +176,10 @@ export class CreateProject implements OnInit {
     };
     try {
       const result = await this.projectsService.createProject(data);
+      this.router.navigate(['/projects', result.project.id]);
     } catch (error) {
       console.error('Error creating project:', error);
+      this.isLoading = false;
     }
   }
   ngOnDestroy() {

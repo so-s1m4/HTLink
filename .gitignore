@@ -8,12 +8,14 @@
 .angular/
 
 client/node_modules/
+client/dist/
 client/.editorconfig
 .idea
 .DS_Store
 
 # Node modules and dependency files
 /client/node_modules/
+/client/dist/
 
 /client/package-lock.json
 /client/yarn.lock
