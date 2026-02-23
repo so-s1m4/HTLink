@@ -18,6 +18,7 @@ type PopulatedProject = {
     updatedAt: Date;
 };
 
+
 export type FullProjectResponseDto = {
     id: string;
     title: string;
