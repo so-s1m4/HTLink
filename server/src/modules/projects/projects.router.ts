@@ -14,3 +14,4 @@ projectsRouter.patch("/:id", JWTMiddleware, upload.array('image', 10), ErrorWrap
 projectsRouter.delete("/:id", JWTMiddleware, ErrorWrapper(ProjectsController.deleteProject));
 
 export default projectsRouter;
+

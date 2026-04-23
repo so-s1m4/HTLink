@@ -69,6 +69,7 @@ export default class ProjectsService {
         if (category) {
             filter.categoryId = toObjectId(category);
         }
+        
 
 
         if (status) {
