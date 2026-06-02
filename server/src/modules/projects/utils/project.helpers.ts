@@ -44,9 +44,9 @@ export function mapProjectToFullDto(newProject: ProjectDocument, images: Array<{
             image_path: img.image_path,
             projectId: img.projectId.toString()
         })),
+        positions: [],
         createdAt: newProject.createdAt.toISOString().slice(0, 10),
         updatedAt: newProject.updatedAt.toISOString().slice(0, 10),
     };
 }
-
 

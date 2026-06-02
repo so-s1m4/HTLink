@@ -6,6 +6,7 @@ import {Editor, NgxEditorComponent, NgxEditorMenuComponent} from 'ngx-editor';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {Icons} from '@core/types/icons.enum';
 import {ReadmeService} from '@core/services/readme.service';
+import {ProjectsService} from '@core/services/projects.service';
 import TurndownService from 'turndown';
 import {ProjectLayoutService} from '@app/pages/projects/project/children/project-layout/project-layout-service';
 
@@ -26,6 +27,7 @@ import {ProjectLayoutService} from '@app/pages/projects/project/children/project
 export class ReadMe {
   constructor(
     private readmeService: ReadmeService,
+    private projectsService: ProjectsService,
     private markdown: MarkdownService,
     private projectLayoutService: ProjectLayoutService
   ) {
@@ -57,6 +59,8 @@ export class ReadMe {
   isLoading: any;
   loadError: any;
   fileError: any;
+  isSaving = false;
+  saveError = '';
 
   turndown: TurndownService = new TurndownService({
     headingStyle: 'atx',
@@ -65,6 +69,24 @@ export class ReadMe {
   });
 
   editor: Editor = new Editor();
+
+  async saveReadme() {
+    const id = this.projectLayoutService.projectId;
+    if (!id || this.isSaving) return;
+
+    this.isSaving = true;
+    this.saveError = '';
+    try {
+      const res = await this.projectsService.updateProject(id, {
+        fullReadme: this.fullReadme(),
+      });
+      this.projectLayoutService.setData(res.project);
+    } catch (err: any) {
+      this.saveError = err?.error?.message || 'Cannot save README 😢';
+    } finally {
+      this.isSaving = false;
+    }
+  }
 
   uploadFromRepo() {
     this.loadError = '';

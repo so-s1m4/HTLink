@@ -1,1 +1,194 @@
-<p>positions works!</p>
+<div class="page-header">
+  <div>
+    <h2>Positions</h2>
+    <p>{{ isOwner() ? 'Project roles and applicants' : 'Open roles for this project' }}</p>
+  </div>
+
+  @if (isOwner()) {
+    <button type="button" class="btn main header-action" (click)="startCreate()">
+      <ng-icon [name]="Icons.Plus"></ng-icon>
+      New Position
+    </button>
+  }
+</div>
+
+@if (isOwner() && isFormOpen()) {
+  <app-block class="position-form">
+    <form [formGroup]="positionForm" (ngSubmit)="savePosition()">
+      <div class="form-header">
+        <h3>{{ editingPositionId() ? 'Edit Position' : 'Create Position' }}</h3>
+        <button type="button" class="btn icon-btn" (click)="cancelForm()">
+          <ng-icon [name]="Icons.Cross"></ng-icon>
+        </button>
+      </div>
+
+      <div class="input-holder">
+        <label for="position-role">Role</label>
+        <input id="position-role" type="text" formControlName="role" />
+      </div>
+
+      <div class="input-holder big">
+        <label for="position-description">Description</label>
+        <textarea id="position-description" formControlName="description"></textarea>
+      </div>
+
+      <div class="abilities-field">
+        <h4>Abilities</h4>
+        <app-select
+          value=""
+          placeholder="Select ability"
+          [options]="toOptions(skills())"
+          (change)="addAbility($event)"
+        ></app-select>
+
+        <div class="tags-holder">
+          @for (ability of positionForm.controls.abilities.value; track ability.id) {
+            <app-tag [removable]="true" (remove)="removeAbility(ability)">
+              {{ ability.name }}
+            </app-tag>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn secondary action-btn" (click)="cancelForm()">Cancel</button>
+        <button type="submit" class="btn main action-btn" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </app-block>
+}
+
+@if (isLoading()) {
+  <app-block class="empty-state">
+    Loading positions...
+  </app-block>
+} @else {
+  <div class="positions-list">
+    @for (position of positions(); track position.id) {
+      <app-block class="position-card">
+        <div class="card-header">
+          <div class="title-block">
+            <div class="role-row">
+              <ng-icon [name]="Icons.Briefcase"></ng-icon>
+              <h3>{{ position.role }}</h3>
+            </div>
+            <span class="created">Created {{ formatDate(position.createdAt) }}</span>
+          </div>
+
+          <span
+            class="status"
+            [class.open]="position.status === 'Open'"
+            [class.assigned]="position.status === 'Assigned'"
+            [class.closed]="position.status === 'Closed'"
+          >
+            {{ position.status }}
+          </span>
+        </div>
+
+        <p class="description">{{ position.description }}</p>
+
+        <div class="abilities">
+          @for (ability of position.abilities; track ability.id) {
+            <app-tag>{{ ability.name }}</app-tag>
+          } @empty {
+            <span class="muted">No specific abilities</span>
+          }
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <span>Applicants</span>
+            <strong>{{ position.applicantsCount }}</strong>
+          </div>
+          <div class="meta-item">
+            <span>Status</span>
+            <strong>{{ position.isOpen ? 'Open' : 'Closed' }}</strong>
+          </div>
+        </div>
+
+        @if (position.assignedUser; as assignedUser) {
+          <div class="assigned-user">
+            <img [src]="avatarPath(assignedUser) | img" [alt]="userName(assignedUser)" />
+            <div>
+              <span>Assigned</span>
+              <strong>{{ userName(assignedUser) }}</strong>
+            </div>
+
+            @if (isOwner()) {
+              <button type="button" class="btn secondary small-btn" (click)="unassignPosition(position)">
+                Unassign
+              </button>
+            }
+          </div>
+        }
+
+        <div class="card-actions">
+          @if (isOwner()) {
+            <button type="button" class="btn secondary small-btn" (click)="startEdit(position)">
+              <ng-icon [name]="Icons.Edit"></ng-icon>
+              Edit
+            </button>
+            <button
+              type="button"
+              class="btn secondary small-btn"
+              (click)="setPositionOpen(position, !position.isOpen)"
+            >
+              {{ position.isOpen ? 'Close' : 'Reopen' }}
+            </button>
+            <button type="button" class="btn danger small-btn" (click)="deletePosition(position)">
+              <ng-icon [name]="Icons.Trash"></ng-icon>
+              Delete
+            </button>
+          } @else if (position.isOpen && !position.assignedUser) {
+            <button
+              type="button"
+              class="btn main small-btn"
+              [disabled]="isApplied(position)"
+              (click)="applyToPosition(position)"
+            >
+              <ng-icon [name]="Icons.Check"></ng-icon>
+              {{ isApplied(position) ? 'Applied' : 'Apply' }}
+            </button>
+          }
+        </div>
+
+        @if (isOwner() && position.applicants?.length) {
+          <div class="applicants">
+            <h4>Applicants</h4>
+            @for (applicant of position.applicants ?? []; track applicant.id) {
+              <div class="applicant">
+                <img [src]="avatarPath(applicant) | img" [alt]="userName(applicant)" />
+                <div class="applicant-info">
+                  <strong>{{ userName(applicant) }}</strong>
+                  <span>{{ applicant.mail }}</span>
+                </div>
+                @if (position.assignedUser?.id !== applicant.id) {
+                  <button
+                    type="button"
+                    class="btn main small-btn"
+                    (click)="assignApplicant(position, applicant)"
+                  >
+                    Assign
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </app-block>
+    } @empty {
+      <app-block class="empty-state">
+        <ng-icon [name]="Icons.Briefcase"></ng-icon>
+        <h3>No positions yet</h3>
+        @if (isOwner()) {
+          <button type="button" class="btn main empty-action" (click)="startCreate()">
+            <ng-icon [name]="Icons.Plus"></ng-icon>
+            Create Position
+          </button>
+        }
+      </app-block>
+    }
+  </div>
+}

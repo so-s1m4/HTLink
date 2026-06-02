@@ -1,10 +1,15 @@
 import {Injectable} from '@angular/core';
-import {ProfileType, ProjectCreateData, ProjectType} from '@core/types/types.constans';
+import {
+  PositionCreateData,
+  PositionType,
+  PositionUpdateData,
+  ProjectCreateData,
+  ProjectType,
+} from '@core/types/types.constans';
 import {cleanObject} from '@shared/utils/utils';
 import {catchError, firstValueFrom} from 'rxjs';
 import {HttpClient} from '@angular/common/http';
 import {ProfileService} from './profile.service';
-import {isDevMode} from "@core/environment/config.constants";
 
 @Injectable({
   providedIn: 'root',
@@ -40,13 +45,13 @@ export class ProjectsService {
     filters: { [key: string]: any };
   }): Promise<ProjectType[]> {
     const data = cleanObject({
-      nameContains: search.value,
+      search: search.value,
       ...search.filters,
     });
     const res = await firstValueFrom(
-      this.http.get<{ projects: ProjectType[] }>('/api/users/', {params: data})
+      this.http.get<{ items: ProjectType[] }>('/api/projects', {params: data})
     );
-    return res.projects;
+    return res.items;
   }
 
   async checkProjectIdAvailability(arg: string) {
@@ -75,5 +80,63 @@ export class ProjectsService {
     data.images.forEach((image) => formData.append('image', image));
 
     return firstValueFrom(this.http.post<{project: ProjectType}>('/api/projects/', formData));
+  }
+
+  async updateProject(
+    id: string,
+    data: Partial<{
+      title: string;
+      categoryId: string;
+      shortDescription: string;
+      fullReadme: string;
+      deadline: string;
+      status: string;
+      skills: string[];
+    }>
+  ): Promise<{ project: ProjectType }> {
+    return firstValueFrom(
+      this.http.patch<{ project: ProjectType }>(`/api/projects/${id}`, data)
+    );
+  }
+
+  async getProjectPositions(projectId: string): Promise<PositionType[]> {
+    return firstValueFrom(
+      this.http.get<{ positions: PositionType[] }>(`/api/projects/${projectId}/positions`)
+    ).then((res) => res.positions);
+  }
+
+  async createProjectPosition(
+    projectId: string,
+    data: PositionCreateData
+  ): Promise<PositionType> {
+    return firstValueFrom(
+      this.http.post<{ position: PositionType }>(`/api/projects/${projectId}/positions`, data)
+    ).then((res) => res.position);
+  }
+
+  async updateProjectPosition(
+    projectId: string,
+    positionId: string,
+    data: PositionUpdateData
+  ): Promise<PositionType> {
+    return firstValueFrom(
+      this.http.patch<{ position: PositionType }>(
+        `/api/projects/${projectId}/positions/${positionId}`,
+        data
+      )
+    ).then((res) => res.position);
+  }
+
+  async deleteProjectPosition(projectId: string, positionId: string): Promise<void> {
+    await firstValueFrom(this.http.delete(`/api/projects/${projectId}/positions/${positionId}`));
+  }
+
+  async applyToProjectPosition(projectId: string, positionId: string): Promise<PositionType> {
+    return firstValueFrom(
+      this.http.post<{ position: PositionType }>(
+        `/api/projects/${projectId}/positions/${positionId}/apply`,
+        {}
+      )
+    ).then((res) => res.position);
   }
 }

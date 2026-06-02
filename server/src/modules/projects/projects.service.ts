@@ -6,9 +6,11 @@ import { fetchCategoryOrFail, fetchSkillsOrFail, toObjectId } from "./utils/proj
 import { IImage, Image } from "./images/image.model";
 import { UpdateProjectDto } from "./dto/patch.project.dto";
 import { ListProjectsQueryDto } from "./dto/list.projects.dto";
-import {ISkill, Skill} from "../skills/skills.model";
-import { Category, ICategory } from "../categories/category.model";
+import { ISkill } from "../skills/skills.model";
+import { ICategory } from "../categories/category.model";
 import { mapToFullProjectResponseDto } from "./projects.mappers";
+import { Position } from "./positions/positions.model";
+import { PopulatedPosition } from "./positions/positions.mappers";
 
 
 // helpers moved to ./utils/project.helpers
@@ -45,7 +47,7 @@ export default class ProjectsService {
             throw new ErrorWithStatus(404, "Project not found");
         }
 
-        return mapToFullProjectResponseDto(finishedProject);
+        return mapToFullProjectResponseDto(finishedProject, []);
     }
 
     static async listProjects(params: ListProjectsQueryDto) {
@@ -103,6 +105,29 @@ export default class ProjectsService {
 
         const allImages = await Image.find({ _id: { $in: allImageIds } });
 
+        const projectIds = projects.map((project) => project._id);
+        const openPositionCounts = projectIds.length > 0
+            ? await Position.aggregate<{ _id: mongoose.Types.ObjectId; count: number }>([
+                {
+                    $match: {
+                        projectId: { $in: projectIds },
+                        isOpen: true,
+                        assignedUserId: null,
+                    },
+                },
+                {
+                    $group: {
+                        _id: "$projectId",
+                        count: { $sum: 1 },
+                    },
+                },
+            ])
+            : [];
+
+        const openPositionsCountMap = new Map(
+            openPositionCounts.map((item) => [item._id.toString(), item.count])
+        );
+
         const imageMap = new Map(
             allImages.map(img => [
                 img._id.toString(),
@@ -116,7 +141,6 @@ export default class ProjectsService {
 
         const items = projects.map((p) => {
             if (!p) return null;
-            const category = Category.findById(p.categoryId);
 
 
 
@@ -134,6 +158,7 @@ export default class ProjectsService {
                 deadline: p.deadline,
                 status: p.status,
                 images,
+                openPositionsCount: openPositionsCountMap.get(p._id.toString()) ?? 0,
             };
         });
 
@@ -166,7 +191,11 @@ export default class ProjectsService {
             throw new ErrorWithStatus(404, "Project not found");
         }
 
-        return mapToFullProjectResponseDto(finishedProject);
+        const projectPositions = await Position.find({ projectId: finishedProject._id })
+            .populate("abilities")
+            .populate("assignedUserId");
+
+        return mapToFullProjectResponseDto(finishedProject, projectPositions as unknown as PopulatedPosition[]);
 
     }
 
@@ -210,7 +239,11 @@ export default class ProjectsService {
             throw new ErrorWithStatus(404, "Project not found");
         }
 
-        return mapToFullProjectResponseDto(finishedProject);
+        const projectPositions = await Position.find({ projectId: finishedProject._id })
+            .populate("abilities")
+            .populate("assignedUserId");
+
+        return mapToFullProjectResponseDto(finishedProject, projectPositions as unknown as PopulatedPosition[]);
     }
 
     static async deleteProject(projectId: string, userId: string) {
@@ -229,7 +262,10 @@ export default class ProjectsService {
                throw new ErrorWithStatus(403, "Forbidden");
            }
 
-           await Project.deleteOne({ _id: project._id });
+           await Promise.all([
+               Position.deleteMany({ projectId: project._id }),
+               Project.deleteOne({ _id: project._id }),
+           ]);
            return { success: true };
 
     }

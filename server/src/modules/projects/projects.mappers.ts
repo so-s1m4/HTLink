@@ -1,6 +1,7 @@
 import { IImage } from "./images/image.model";
 import { ISkill } from "../skills/skills.model";
 import { ICategory } from "../categories/category.model";
+import { PopulatedPosition, PositionsMapper, PublicPositionDto } from "./positions/positions.mappers";
 
 type PopulatedProject = {
     _id: any;
@@ -39,11 +40,12 @@ export type FullProjectResponseDto = {
         id: string;
         image_path: string;
     }>;
+    positions: PublicPositionDto[];
     createdAt: Date;
     updatedAt: Date;
 };
 
-export function mapToFullProjectResponseDto(project: PopulatedProject): FullProjectResponseDto {
+export function mapToFullProjectResponseDto(project: PopulatedProject, positions: PopulatedPosition[] = []): FullProjectResponseDto {
     return {
         id: (project.id ?? project._id).toString(),
         title: project.title,
@@ -64,8 +66,8 @@ export function mapToFullProjectResponseDto(project: PopulatedProject): FullProj
             id: img._id.toString(),
             image_path: img.image_path,
         })) ?? [],
+        positions: positions.map((position: PopulatedPosition) => PositionsMapper.toPublicPosition(position)),
         createdAt: project.createdAt,
         updatedAt: project.updatedAt,
     };
 }
-

@@ -26,6 +26,7 @@ export class Settings {
       { label: 'Links', path: './links', icon: Icons.Link },
     ],
     [
+      { label: 'Positions', path: './positions', icon: Icons.Briefcase },
       { label: 'Edit Roles', path: './roles', icon: Icons.Briefcase },
       { label: 'Applications', path: './applications', icon: Icons.Inbox },
     ],

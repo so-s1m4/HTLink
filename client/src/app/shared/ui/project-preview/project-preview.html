@@ -1,6 +1,6 @@
 <app-block (click)="router.navigate(['/projects', data().id])" class="project-preview">
   <div class="img">
-    <img [src]="data().images[0].image_path | img" alt="">
+    <img [src]="(data().images[0]?.image_path ?? '') | img" alt="">
   </div>
   <div class="info">
     <div class="title">

@@ -7,6 +7,8 @@ import {statusSchema} from "./dto/status.dto";
 import {ErrorWithStatus} from "../../common/middlewares/errorHandlerMiddleware";
 import { updateProjectSchema } from "./dto/patch.project.dto";
 import { listProjectsQuerySchema, ListProjectsQueryDto } from "./dto/list.projects.dto";
+import PositionsService from "./positions/positions.service";
+import { createPositionSchema, updatePositionSchema } from "./positions/positions.dto";
 
 export default class ProjectsController{
 
@@ -41,6 +43,79 @@ export default class ProjectsController{
         const project = await ProjectsService.getProjectById(projectId);
         res.status(200).json({ project });
                 
+    }
+
+    static async createPosition(req: Request, res: Response, next: NextFunction) {
+        const projectId = req.params.projectId;
+        if (!projectId) throw new ErrorWithStatus(400, "Project ID is required");
+        const userId = res.locals?.user?.userId;
+        if (!userId) throw new ErrorWithStatus(401, "Authentication required");
+
+        const body = { ...req.body };
+        if (body.abilities !== undefined) {
+            body.abilities = Array.isArray(body.abilities) ? body.abilities : [body.abilities];
+        }
+
+        const dto = validationWrapper(createPositionSchema, body);
+        const position = await PositionsService.createPosition(projectId, userId, dto);
+        res.status(201).json({ position });
+    }
+
+    static async listProjectPositions(req: Request, res: Response, next: NextFunction) {
+        const projectId = req.params.projectId;
+        if (!projectId) throw new ErrorWithStatus(400, "Project ID is required");
+        const userId = res.locals?.user?.userId;
+        if (!userId) throw new ErrorWithStatus(401, "Authentication required");
+
+        const positions = await PositionsService.listProjectPositions(projectId, userId);
+        res.status(200).json({ positions });
+    }
+
+    static async listOpenPositions(req: Request, res: Response, next: NextFunction) {
+        const positions = await PositionsService.listOpenPositions();
+        res.status(200).json({ positions });
+    }
+
+    static async applyToPosition(req: Request, res: Response, next: NextFunction) {
+        const projectId = req.params.projectId;
+        const positionId = req.params.positionId;
+        if (!projectId) throw new ErrorWithStatus(400, "Project ID is required");
+        if (!positionId) throw new ErrorWithStatus(400, "Position ID is required");
+        const userId = res.locals?.user?.userId;
+        if (!userId) throw new ErrorWithStatus(401, "Authentication required");
+
+        const position = await PositionsService.applyToPosition(projectId, positionId, userId);
+        res.status(200).json({ position });
+    }
+
+    static async updatePosition(req: Request, res: Response, next: NextFunction) {
+        const projectId = req.params.projectId;
+        const positionId = req.params.positionId;
+        if (!projectId) throw new ErrorWithStatus(400, "Project ID is required");
+        if (!positionId) throw new ErrorWithStatus(400, "Position ID is required");
+        const userId = res.locals?.user?.userId;
+        if (!userId) throw new ErrorWithStatus(401, "Authentication required");
+
+        const body = { ...req.body };
+        if (body.abilities !== undefined) {
+            body.abilities = Array.isArray(body.abilities) ? body.abilities : [body.abilities];
+        }
+
+        const dto = validationWrapper(updatePositionSchema, body);
+        const position = await PositionsService.updatePosition(projectId, positionId, userId, dto);
+        res.status(200).json({ position });
+    }
+
+    static async deletePosition(req: Request, res: Response, next: NextFunction) {
+        const projectId = req.params.projectId;
+        const positionId = req.params.positionId;
+        if (!projectId) throw new ErrorWithStatus(400, "Project ID is required");
+        if (!positionId) throw new ErrorWithStatus(400, "Position ID is required");
+        const userId = res.locals?.user?.userId;
+        if (!userId) throw new ErrorWithStatus(401, "Authentication required");
+
+        await PositionsService.deletePosition(projectId, positionId, userId);
+        res.status(200).json({ message: "Position deleted successfully" });
     }
 
 

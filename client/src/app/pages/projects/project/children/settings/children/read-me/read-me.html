@@ -1,8 +1,14 @@
 <div class="header">
     <h2>Edit Readme</h2>
 
-    <div class="btn main" style="width: 100px"> <ng-icon [name]="Icons.Check"></ng-icon> Save</div>
+    <div class="btn main" style="width: 100px" (click)="saveReadme()">
+        <ng-icon [name]="Icons.Check"></ng-icon>
+        {{ isSaving ? 'Saving...' : 'Save' }}
+    </div>
 </div>
+@if (saveError) {
+<div class="error">{{ saveError }}</div>
+}
 
 <div class="content">
     <app-block class="way">

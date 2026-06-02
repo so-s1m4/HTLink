@@ -10,8 +10,10 @@ export type ProjectType = {
   deadline: string;
   ownerId: string;
   status: string;
+  skills?: TagType[];
   tags: TagType[];
   images: ImageType[];
+  positions?: PositionType[];
   createdAt: string;
   updatedAt: string;
 };
@@ -49,9 +51,56 @@ export type ImageType = {
   id: string;
   image_path: string;
 };
+
+export type ShortUserType = {
+  id: string;
+  first_name: string | null;
+  last_name: string | null;
+  photo_path: string | null;
+  mail: string | null;
+};
+
 export type TagType = {
   id: string;
   name: string;
+};
+
+export type PositionStatus = 'Open' | 'Assigned' | 'Closed';
+
+export type PositionType = {
+  id: string;
+  projectId: string;
+  ownerId: string;
+  role: string;
+  description: string;
+  abilities: TagType[];
+  applicantsCount: number;
+  applicants?: ShortUserType[];
+  assignedUser: ShortUserType | null;
+  isOpen: boolean;
+  status: PositionStatus;
+  project?: {
+    id: string;
+    title: string;
+    shortDescription: string;
+    status: string;
+  } | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type PositionCreateData = {
+  role: string;
+  description: string;
+  abilities: string[];
+};
+
+export type PositionUpdateData = {
+  role?: string;
+  description?: string;
+  abilities?: string[];
+  assignedUserId?: string | null;
+  isOpen?: boolean;
 };
 
 export enum NotificationType {

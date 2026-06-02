@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "start": "ts-node src/server.ts",
     "test": "NODE_ENV=test jest"
   },
   "keywords": [],

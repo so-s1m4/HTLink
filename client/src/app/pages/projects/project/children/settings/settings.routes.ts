@@ -5,6 +5,7 @@ import {Links} from "./children/links/links";
 import {Applications} from "./children/applications/applications";
 import {Roles} from "./children/roles/roles";
 import {Settings} from "./settings";
+import {Positions} from "./children/positions/positions";
 
 export default [
 {
@@ -33,6 +34,10 @@ export default [
     {
       path: "roles",
       component: Roles
+    },
+    {
+      path: "positions",
+      component: Positions
     },
     {
       path: "applications",
